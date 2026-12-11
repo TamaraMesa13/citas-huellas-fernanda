@@ -1,32 +1,20 @@
 import os
 import requests
 
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
-CHAT_ID = os.getenv("CHAT_ID")
+TOKEN = os.getenv("TELEGRAM_TOKEN")
 
-def enviar_mensaje(texto):
-    if not TELEGRAM_TOKEN or not CHAT_ID:
-        print("Faltan las credenciales de Telegram")
-        return
+url = f"https://api.telegram.org/bot{TOKEN}"
 
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+r = requests.get(f"{url}/getMe", timeout=20)
+print("COMPROBACIÓN DEL BOT:", r.text)
 
-    respuesta = requests.post(
-        url,
-        data={
-            "chat_id": CHAT_ID,
-            "text": texto
-        },
-        timeout=20
-    )
+if r.ok:
+    r = requests.get(f"{url}/getUpdates", timeout=20)
+    datos = r.json()
+    print("RESPUESTA:", datos)
 
-    print("Estado:", respuesta.status_code)
-    print("Respuesta Telegram:", respuesta.text)
-
-    respuesta.raise_for_status()
-    print("Mensaje enviado correctamente")
-
-if __name__ == "__main__":
-    enviar_mensaje(
-        "✅ Bot de huellas de Fernanda conectado correctamente."
-    )
+    for update in datos.get("result", []):
+        mensaje = update.get("message", {})
+        chat = mensaje.get("chat", {})
+        if chat.get("id"):
+            print("CHAT_ID ENCONTRADO:", chat["id"])
