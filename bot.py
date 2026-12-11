@@ -19,8 +19,9 @@ def enviar_mensaje(texto):
         },
         timeout=20
     )
-
-    respuesta.raise_for_status()
+print("Estado:", respuesta.status_code)
+print("Respuesta Telegram:", respuesta.text)
+respuesta.raise_for_status()
     print("Mensaje enviado correctamente")
 
 if __name__ == "__main__":
