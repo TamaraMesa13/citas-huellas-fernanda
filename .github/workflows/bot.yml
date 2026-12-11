@@ -1,26 +1,19 @@
-name: Bot de huellas Fernanda
+name: Recordatorio citas huellas Fernanda
 
 on:
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 jobs:
-  ejecutar-bot:
+  recordatorio:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Descargar repositorio
-        uses: actions/checkout@v4
-
-      - name: Instalar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Instalar dependencias
-        run: pip install requests
-
-      - name: Ejecutar bot
-        run: python bot.py
+      - name: Enviar aviso por Telegram
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+          -d chat_id="${CHAT_ID}" \
+          --data-urlencode "text=🔔 Recordatorio: consulta las citas de huellas de Fernanda en Barcelona. https://icp.administracionelectronica.gob.es/icpplus/index.html"
